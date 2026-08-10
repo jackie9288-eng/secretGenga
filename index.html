@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+    <!-- =====================================================
+         기본 설정
+    ====================================================== -->
+
+    <meta charset="UTF-8">
+
+    <!-- 모바일 화면에 맞춰 표시 -->
+    <meta
+        name="viewport"
+        content="width=device-width,
+                 initial-scale=1.0,
+                 maximum-scale=1.0,
+                 user-scalable=no"
+    >
+
+    <title>JENGA</title>
+
+
+    <!-- =====================================================
+         디자인
+    ====================================================== -->
+
+    <style>
+
+        /* -------------------------------------------------
+           전체 초기화
+        ------------------------------------------------- */
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+        }
+
+        body {
+            background: #fff5f7;
+            color: #3a2027;
+
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Pretendard",
+                "Noto Sans KR",
+                sans-serif;
+        }
+
+        button {
+            font-family: inherit;
+            border: none;
+            cursor: pointer;
+        }
+
+
+        /* -------------------------------------------------
+           앱 전체
+        ------------------------------------------------- */
+
+        .app {
+            width: 100%;
+            max-width: 520px;
+
+            min-height: 100vh;
+
+            margin: 0 auto;
+
+            padding:
+                20px
+                16px
+                35px;
+        }
+
+
+        /* -------------------------------------------------
+           제목
+        ------------------------------------------------- */
+
+        .header {
+            text-align: center;
+
+            margin-bottom: 18px;
+        }
+
+        .logo {
+            font-size: 29px;
+            font-weight: 900;
+
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            margin-top: 5px;
+
+            color: #a36b78;
+
+            font-size: 13px;
+        }
+
+
+        /* -------------------------------------------------
+           게임 모드 선택
+        ------------------------------------------------- */
+
+        .mode-container {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 7px;
+
+            margin-bottom: 16px;
+        }
+
+        .mode-btn {
+            min-height: 45px;
+
+            border-radius: 14px;
+
+            background: white;
+
+            color: #8d5966;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            box-shadow:
+                0 3px 12px
+                rgba(120, 50, 70, 0.08);
+        }
+
+        .mode-btn.active {
+            background: #d95776;
+
+            color: white;
+        }
+
+
+        /* -------------------------------------------------
+           게임 정보
+        ------------------------------------------------- */
+
+        .info {
+            display: flex;
+
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 12px;
+        }
+
+        .mode-name {
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .remaining {
+            color: #a36b78;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+
+        /* -------------------------------------------------
+           젠가 영역
+        ------------------------------------------------- */
+
+        .jenga-area {
+            width: 100%;
+
+            min-height: 480px;
+
+            display: flex;
+
+            align-items: flex-end;
+            justify-content: center;
+
+            padding:
+                20px
+                0
+                10px;
+        }
+
+        .jenga {
+            width: min(90vw, 390px);
+
+            display: flex;
+
+            flex-direction: column-reverse;
+
+            gap: 4px;
+        }
+
+
+        /* -------------------------------------------------
+           젠가 한 층
+        ------------------------------------------------- */
+
+        .row {
+            width: 100%;
+
+            height: 42px;
+
+            display: flex;
+
+            gap: 4px;
+        }
+
+
+        /* -------------------------------------------------
+           젠가 블록
+        ------------------------------------------------- */
+
+        .block {
+            flex: 1;
+
+            min-width: 0;
+
+            border-radius: 7px;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    #f3c38f 0%,
+                    #df9d5f 100%
+                );
+
+            border:
+                2px solid
+                rgba(130, 73, 30, 0.18);
+
+            box-shadow:
+                inset 0 2px 0
+                rgba(255,255,255,.35),
+
+                0 3px 5px
+                rgba(90,45,20,.15);
+
+            color: #70451f;
+
+            font-size: 12px;
+            font-weight: 900;
+
+            transition: .18s ease;
+
+            position: relative;
+
+            overflow: hidden;
+        }
+
+        .block:active {
+            transform: scale(.94);
+        }
+
+        /* 이미 뽑은 블록 */
+
+        .block.used {
+            opacity: .18;
+
+            transform: scale(.96);
+
+            pointer-events: none;
+        }
+
+        /* 나무 결 */
+
+        .block::after {
+            content: "";
+
+            position: absolute;
+
+            left: 7px;
+            right: 7px;
+
+            top: 9px;
+
+            height: 1px;
+
+            background:
+                rgba(100,50,20,.12);
+        }
+
+
+        /* -------------------------------------------------
+           버튼
+        ------------------------------------------------- */
+
+        .actions {
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 9px;
+
+            margin-top: 10px;
+        }
+
+        .main-btn {
+            min-height: 53px;
+
+            border-radius: 16px;
+
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .draw-btn {
+            background: #d95776;
+
+            color: white;
+
+            box-shadow:
+                0 7px 18px
+                rgba(217,87,118,.25);
+        }
+
+        .reset-btn {
+            background: white;
+
+            color: #9a5969;
+
+            border:
+                1px solid
+                #f0d4db;
+        }
+
+
+        /* -------------------------------------------------
+           미션 결과 팝업
+        ------------------------------------------------- */
+
+        .result-overlay {
+            position: fixed;
+
+            inset: 0;
+
+            background:
+                rgba(44, 19, 27, .58);
+
+            z-index: 100;
+
+            display: none;
+
+            align-items: flex-end;
+
+            justify-content: center;
+
+            padding: 14px;
+        }
+
+        .result-overlay.show {
+            display: flex;
+        }
+
+        .result {
+            width: 100%;
+
+            max-width: 500px;
+
+            max-height: 82vh;
+
+            overflow-y: auto;
+
+            background: white;
+
+            border-radius:
+                25px
+                25px
+                18px
+                18px;
+
+            padding:
+                25px
+                21px
+                20px;
+
+            animation:
+                slideUp .25s ease;
+        }
+
+        @keyframes slideUp {
+
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+
+        }
+
+
+        /* -------------------------------------------------
+           결과 상단
+        ------------------------------------------------- */
+
+        .result-top {
+            display: flex;
+
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 14px;
+        }
+
+        .result-label {
+            color: #c25c76;
+
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .close-btn {
+            width: 34px;
+            height: 34px;
+
+            border-radius: 50%;
+
+            background: #f9edf0;
+
+            color: #8d5966;
+
+            font-size: 20px;
+        }
+
+
+        /* -------------------------------------------------
+           결과 카드
+        ------------------------------------------------- */
+
+        .result-card {
+            background: #fff5f7;
+
+            border-radius: 19px;
+
+            padding:
+                22px
+                18px;
+
+            text-align: center;
+        }
+
+        .result-number {
+            color: #c1788b;
+
+            font-size: 12px;
+            font-weight: 800;
+
+            margin-bottom: 12px;
+        }
+
+        .result-text {
+            font-size: 18px;
+
+            line-height: 1.65;
+
+            font-weight: 800;
+
+            word-break: keep-all;
+        }
+
+
+        /* -------------------------------------------------
+           결과 확인 버튼
+        ------------------------------------------------- */
+
+        .result-actions {
+            display: grid;
+
+            grid-template-columns: 1fr;
+
+            gap: 8px;
+
+            margin-top: 15px;
+        }
+
+        .result-btn {
+            min-height: 50px;
+
+            border-radius: 15px;
+
+            background: #d95776;
+
+            color: white;
+
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+
+        /* -------------------------------------------------
+           게임 종료 팝업
+        ------------------------------------------------- */
+
+        .finish {
+            position: fixed;
+
+            inset: 0;
+
+            background:
+                rgba(44, 19, 27, .58);
+
+            z-index: 110;
+
+            display: none;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding: 20px;
+        }
+
+        .finish.show {
+            display: flex;
+        }
+
+        .finish-box {
+            width: 100%;
+
+            max-width: 400px;
+
+            background: white;
+
+            border-radius: 25px;
+
+            padding:
+                30px
+                22px;
+
+            text-align: center;
+        }
+
+        .finish-heart {
+            font-size: 48px;
+
+            margin-bottom: 10px;
+        }
+
+        .finish-title {
+            font-size: 24px;
+
+            font-weight: 900;
+        }
+
+        .finish-text {
+            margin-top: 8px;
+
+            color: #98707a;
+
+            line-height: 1.5;
+        }
+
+        .finish-btn {
+            width: 100%;
+
+            margin-top: 20px;
+
+            min-height: 52px;
+
+            border-radius: 15px;
+
+            background: #d95776;
+
+            color: white;
+
+            font-weight: 900;
+
+            font-size: 15px;
+        }
+
+
+        /* -------------------------------------------------
+           작은 휴대폰
+        ------------------------------------------------- */
+
+        @media (max-width: 380px) {
+
+            .mode-container {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+            .result-text {
+                font-size: 17px;
+            }
+
+        }
+
+
+        /* -------------------------------------------------
+           PC 화면
+        ------------------------------------------------- */
+
+        @media (min-width: 700px) {
+
+            body {
+                background:
+                    radial-gradient(
+                        circle at top,
+                        #ffe7ed,
+                        #fff5f7 45%
+                    );
+            }
+
+            .app {
+                padding-top: 30px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     실제 게임 화면
+====================================================== -->
+
+<div class="app">
+
+
+    <!-- 제목 -->
+
+    <header class="header">
+
+        <div class="logo">
+            ♡ LOVE JENGA ♡
+        </div>
+
+        <div class="subtitle">
+            우리 둘만의 젠가 게임
+        </div>
+
+    </header>
+
+
+    <!-- =================================================
+         모드 선택
+    ================================================== -->
+
+    <div class="mode-container">
+
+        <button
+            class="mode-btn active"
+            data-mode="some"
+        >
+            💕 썸
+        </button>
+
+        <button
+            class="mode-btn"
+            data-mode="couple"
+        >
+            ❤️ 커플
+        </button>
+
+        <button
+            class="mode-btn"
+            data-mode="sm"
+        >
+            🔥 SM
+        </button>
+
+        <button
+            class="mode-btn"
+            data-mode="random"
+        >
+            🎲 랜덤
+        </button>
+
+    </div>
+
+
+    <!-- =================================================
+         현재 모드 / 남은 개수
+    ================================================== -->
+
+    <div class="info">
+
+        <div
+            class="mode-name"
+            id="modeName"
+        >
+            💕 썸
+        </div>
+
+        <div
+            class="remaining"
+            id="remaining"
+        >
+            남은 블록 45 / 45
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         젠가
+    ================================================== -->
+
+    <section class="jenga-area">
+
+        <div
+            class="jenga"
+            id="jenga"
+        ></div>
+
+    </section>
+
+
+    <!-- =================================================
+         하단 버튼
+    ================================================== -->
+
+    <div class="actions">
+
+        <button
+            class="main-btn draw-btn"
+            id="drawBtn"
+        >
+            🎲 랜덤으로 뽑기
+        </button>
+
+        <button
+            class="main-btn reset-btn"
+            id="resetBtn"
+        >
+            ↻ 새 게임
+        </button>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     미션 결과 팝업
+====================================================== -->
+
+<div
+    class="result-overlay"
+    id="resultOverlay"
+>
+
+    <div class="result">
+
+
+        <div class="result-top">
+
+            <div
+                class="result-label"
+                id="resultMode"
+            >
+                JENGA
+            </div>
+
+            <button
+                class="close-btn"
+                id="closeResult"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <div class="result-card">
+
+            <div
+                class="result-number"
+                id="resultNumber"
+            >
+                BLOCK #01
+            </div>
+
+            <div
+                class="result-text"
+                id="resultText"
+            ></div>
+
+        </div>
+
+
+        <div class="result-actions">
+
+            <button
+                class="result-btn"
+                id="doneBtn"
+            >
+                ✓ 미션 완료
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     게임 종료 팝업
+====================================================== -->
+
+<div
+    class="finish"
+    id="finish"
+>
+
+    <div class="finish-box">
+
+        <div class="finish-heart">
+            💗
+        </div>
+
+        <div class="finish-title">
+            게임 종료!
+        </div>
+
+        <div class="finish-text">
+            모든 블록을 뽑았어.<br>
+            새로운 게임을 시작해볼까?
+        </div>
+
+        <button
+            class="finish-btn"
+            id="finishReset"
+        >
+            새 게임 시작
+        </button>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     게임 JavaScript
+====================================================== -->
+
+<script>
+
+
+/* =====================================================
+   1. 게임 문구
+   =====================================================
+
+   ★ 중요 ★
+
+   아래 배열에 네가 가지고 있는 문구를 넣으면 된다.
+
+   반드시 각 모드가 45개가 되도록 넣는다.
+
+   예:
+
+   some: [
+       "문구 1",
+       "문구 2",
+       ...
+       "문구 45"
+   ]
+
+   커플과 SM도 같은 방식.
+
+====================================================== */
+
+
+const DATA = {
+
+
+    /* -------------------------------------------------
+       썸
+    ------------------------------------------------- */
+
+    some: [
+
+
+        "최근 새롭게 발견한 상대의 사소한 습관 하나 말하기",
+        "상대에게 아직 말한 적 없는 소소한 고백 1개 털어놓기",
+        "상대에게 짧은 칭찬 3개 해주기",
+        "짧은 입맞춤 2번 해주기",
+        "상대의 엉덩이를 3번 토닥여주기",
+        "상대방의 등허리를 쓸어내리며 매만지기",
+        "상대방의 쇄골 라인에 입 맞추기",
+        "상대의 어깨를 아프지 않게 깨물기",
+        "상대방의 귀를 쓰다듬기",
+        "코 끝끼리 부딪히기",
+        "1분간 상대방의 손을 잡고 진행하기",
+        "1분간 상대방과 눈 마주치기",
+        "상대방의 귀를 살짝 깨물어보기(양쪽 한 번씩)",
+        "상대방의 손 끝을 살짝 깨물거나 머금기",
+        "1분 동안 서로의 볼을 감싸쥐고 눈 맞추기(먼저 웃거나 눈을 돌린 쪽이 상대에게 볼 뽀뽀 3번 하기)",
+        "상대방의 머리칼을 부드럽게 넘겨주기",
+        "2턴 동안 상대방의 무릎 위에 앉아서 게임 진행하기",
+        "2턴 동안 상대와 손깍지를 끼고 게임 진행하기",
+        "오늘 내 취향인 상대의 모습(외적이든 내적이든) 하나 말하기",
+        "앞으로 상대와 하고 싶은 데이트 계획 하나 세우기",
+        "앞으로 상대와 해보고 싶은 것 하나 말하기",
+        "내 신체부위 중 오늘 가장 마음에 드는 곳과 이유 묻기(이후 그 자리에 입맞춤 한번 받기)",
+        "뽀뽀하기",
+        "상대의 무릎을 깨물어보기",
+        "상대의 엉덩이를 한번 깨물기",
+        "1분동안 상대방 간지럼 태우기",
+        "1분간 상대의 몸에 귀를 대고 심장 박동 소리 듣기",
+        "1분간 상대의 뒷목을 매만지며 귀를 입술로 덧그리기",
+        "상대의 발등에 한 번 입맞추기",
+        "윙크하는 상대방의 볼을 대신 콕 찌르기",
+        "상대방의 손바닥에 코끝으로 짧은 단어 하나 쓰기(답을 맞추거나 문제를 낸 사람이 볼 뽀뽀 3번 받기)",
+        "눈을 감은 상대방의 얼굴에 무작위로 3번 입맞춤하기",
+        "상대에게 윙크 3번 해주기",
+        "반전: (1회/보관 가능) 나 또는 상대방의 역할을 한번 바꿉니다",
+        "최근 새삼스래 좋았던 상대의 모습 하나 말하기",
+        "상대에 대해 아직 모르는 것 하나 묻기",
+        "1분간 상대의 허벅지를 매만지기",
+        "1분간 완전히 꽉 맞물리도록 단단히 포옹하기",
+        "1분간 상대에게 백허그 하기",
+        "1분간 상대의 목덜미 깊숙히 이마를 부비기",
+        "양볼에 한번씩 뽀뽀받기",
+        "1분동안 양손으로 상대방의 볼을 마구 눌러부비기",
+        "반복: (1회/보관가능) 나 또는 상대방의 미션 하나를 반복합니다.",
+        "오늘 내 표정 중 가장 좋았던 표정과 이유 묻기(이후 상대의 답을 그대로 재현합니다)",
+        "상대의 이마에 도장을 찍듯 한번 입맞추기",
+
+    ],
+
+
+    /* -------------------------------------------------
+       커플
+    ------------------------------------------------- */
+
+    couple: [
+
+        "2턴 동안 상대방의 무릎 위에 앉아서 게임 진행하기",
+        "최근 우리의 데이트에서 좋았던 부분 하나 말하기",
+        "상대방에게 가장 좋았던 행위나 체위 한가지 묻기",
+        "손과 눈을 구속한 채로 3분간 상대에게 봉사하기",
+        "상대방의 가슴이나 엉덩이에 선명한 흔적 3개 남기기",
+        "손과 눈을 구속하고 엎드린 상대를 3분간 마음대로 하기",
+        "1분동안 상대방의 다리 사이를 깨물고 핥기",
+        "1분간 상대의 척추를 따라 매만지며 입술로 귀 애무하기",
+        "1분동안 상대방의 쇄골 라인을 따라 입술로 덧그리며 핥기",
+        "상대방에게 아직 해보지 못한 섹스판타지 하나 묻기",
+        "1분동안 상대방의 손가락 하나하나 정성껏 입맞추고 핥기",
+        "상대가 내 손바닥에 혀로 써주는 단어 맞혀보기(답을 맞히거나 낸 사람이 뽀뽀 3번 받기)",
+        "얼음 하나를 물고 다 녹을 때까지 입맞추기",
+        "1분동안 상대의 입술을 핥으며 덧그리기",
+        "생략:(1회/보관 가능) 나 또는 상대방의 미션 하나를 건너뜁니다.",
+        "생략:(1회/보관 가능) 나 또는 상대방의 미션 하나를 건너뜁니다.",
+        "생략:(1회/보관 가능) 나 또는 상대방의 미션 하나를 건너뜁니다.",
+        "최근 새롭게 발견한 상대의 사랑스러운 부분 하나 말하기",
+        "최근 상대에게 고마웠던 부분 하나 말하기",
+        "손과 눈을 구속하고 내 몸 위에 앉은 상대를 3분간 마음대로 하기",
+        "1분간 상대의 몸 어디든 마음대로 흔적 남기기",
+        "1분간 상대방의 다리 사이를 무릎으로 자극하기",
+        "1분동안 상대의 어깨를 깨물고 핥기",
+        "3분동안 백허그 자세로 상대방의 귀와 몸을 동시에 애무하기",
+        "상대방의 몸에서 점 3개를 찾아 입맞추거나 깨물기",
+        "상대의 손을 빌려 3분간 원하는 곳 직접 자극하기",
+        "눈을 가린 상대의 귀를 양손으로 막고 1분간 입맞추기",
+        "손과 눈을 구속당하고 상대의 무릎위에 앉아 1분동안 입맞추기",
+        "반전: (1회/ 보관가능) 나 또는 상대방의 역할을 한번 바꿉니다",
+        "반전: (1회/ 보관가능) 나 또는 상대방의 역할을 한번 바꿉니다",
+        "반전: (1회/ 보관가능) 나 또는 상대방의 역할을 한번 바꿉니다",
+        "최근 상대가 귀엽게 보였던 순간 하나 말하기",
+        "상대가 원하는 체위로 3분간 버티기",
+        "눈을 가리고 3분간 스스로 다리를 벌리기",
+        "손과 눈이 구속된 상대를 1분동안 간지럼 태우기",
+        "다리를 벌리고 상대방의 무릎 위에 앉아 3분동안 괴롭혀지기",
+        "최근 새삼스레 상대에게 사랑을 느꼈던 순간 하나 말하기",
+        "1분동안 상대의 턱과 목덜미를 깨물고 핥기",
+        "3분동안 내가 원하는 상대방의 신체부위를 핥아서 적시기",
+        "1분동안 상대방의 얼굴 여기저기 잔뜩 입맞추기",
+        "3분동안 상대방의 몸 위에 올라타 스스로 자위하기",
+        "3분간 옷 위로 서로의 몸을 매만지며 입맞추기",
+        "결박된 상대방의 몸 위에 올라타 짓누르며 3분간 입맞추기",
+        "상대의 가슴을 한 번 깨물기",
+        "상대의 가슴이나 엉덩이에 손자국 3개 남기기",
+    ],
+
+
+    /* -------------------------------------------------
+       SM
+    ------------------------------------------------- */
+
+    sm: [
+
+        "2턴 동안 도구를 삽입하거나 부착한 채로 게임 진행하기",
+        "지금 이순간 원하는 것 한가지 상대방에게 명령하기",
+        "상대방의 몸에 손자국 2개 만들기",
+        "상대방의 무릎 위에 엎드려 1분간 스팽 당하기",
+        "상대방의 몸을 결박해 체위를 고정하고 오르가즘 컨트롤 시도하기",
+        "상대방의 눈을 가리고 오르가즘 컨트롤 시도하기",
+        "상대방의 몸 위에 올라타 완전히 제압하고 3분동안 괴롭히기",
+        "거울 앞에서 3분간 상대방의 명령에 복종하기",
+        "상대방의 눈을 가리고 결박한 채로 절정 직전까지 몰고 가기",
+        "상대방의 눈을 가리고 목조르기",
+        "1분동안 상대방의 몸에 마음대로 영역표시하기",
+        "결박된 상대의 얼굴을 강제로 고정시키고 1분간 입맞추기",
+        "상대방의 머리칼을 움켜쥐고 1분간 거칠게 입맞추기",
+        "생략:(1회/보관 가능) 나 또는 상대방의 미션 하나를 건너뜁니다.",
+        "생략:(1회/보관 가능) 나 또는 상대방의 미션 하나를 건너뜁니다.",
+        "생략:(1회/보관 가능) 나 또는 상대방의 미션 하나를 건너뜁니다.",
+        "생략:(1회/보관 가능) 나 또는 상대방의 미션 하나를 건너뜁니다.",
+        "3턴 동안 존댓말 쓰기",
+        "1분간 상대방의 손가락 핥기",
+        "상대방의 무릎에 엎드려 3분간 스팽 당하기",
+        "상대방의 앞에 무릎 꿇은 채로 뺨 1대 맞기",
+        "한쪽 엉덩이만 20대 맞기",
+        "자비: (1회/ 보관가능) 상대의 볼에 한번 입맞추고 나 또는 상대방의 미션 하나를 건너뜁니다",
+        "자비: (1회/ 보관가능) 상대의 볼에 한번 입맞추고 나 또는 상대방의 미션 하나를 건너뜁니다",
+        "뺨 또는 엉덩이에 선명한 손자국이 남도록 3대 때리기",
+        "상대방에게 지금 이순간 명령/복종하고 싶은 것 한가지 묻기",
+        "상대에게 해 보고 싶은/ 좋았던 판타지 하나 묻기",
+        "소리내지 않고 3분 버티기",
+        "상대의 몸을 결박하고 도구를 사용해 3분동안 괴롭히기",
+        "상의를 입에 문 상태로 3분간 몸 내어주기",
+        "역전:(1회/ 보관가능) 상대방의 입술을 한번 깨물고 나 또는 상대방의 역할을 한번 바꿉니다",
+        "역전:(1회/ 보관가능) 상대방의 입술을 한번 깨물고 나 또는 상대방의 역할을 한번 바꿉니다",
+        "역전:(1회/ 보관가능) 상대방의 입술을 한번 깨물고 나 또는 상대방의 역할을 한번 바꿉니다",
+        "상대의 취향대로 스팽 3회 또는 가벼운 체벌받기",
+        "포지션을 바꾼다면 뭘 해 보고 싶은지 묻기(이후 상대의 답을 그대로 실행합니다.)",
+        "1분간 상대를 도구로 괴롭히며 입맞추기",
+        "3분간 서로 애무하며 입맞추기",
+        "서있는 상태에서 주저앉지 말고 3분 버티기",
+        "결박된 상대의 입을 틀어막고 3분동안 유린하기",
+        "눈을 가리고 얼음 하나가 다 녹을 때까지 얼음으로 괴롭혀지기",
+        "신체 중 상대가 가장 수치스러워할 부위를 3분간 핥고 빨기",
+        "한번도 남겨본 적 없는 자리에 흔적 3개 남기기",
+        "눈을 가린 상대의 목을 조르며 1분간 입맞추기 ",
+        "눈을 가린 채 2턴 진행하기(미션 수행 시 알려 주지 않고 진행)",
+        "눈을 가린 채 상대의 가슴에 자국 남기기",
+
+    ]
+
+};
+
+
+
+/* =====================================================
+   2. 모드 이름
+====================================================== */
+
+const MODE_NAMES = {
+
+    some:
+        "💕 썸",
+
+    couple:
+        "❤️ 커플",
+
+    sm:
+        "🔥 SM",
+
+    random:
+        "🎲 랜덤"
+
+};
+
+
+
+/* =====================================================
+   3. 현재 게임 상태
+====================================================== */
+
+let currentMode = "some";
+
+
+/*
+ * 각 모드에서 이미 뽑힌 블록 번호.
+ *
+ * 예:
+ *
+ * some: [0, 4, 13]
+ *
+ * → 1번, 5번, 14번이 이미 뽑혔다는 의미.
+ */
+
+let state = {
+
+    some: [],
+
+    couple: [],
+
+    sm: [],
+
+    random: []
+
+};
+
+
+
+/*
+ * 랜덤 모드에서 실제로 선택된 45개의 카드.
+ *
+ * 썸 45
+ * 커플 45
+ * SM 45
+ *
+ * 총 135개 중에서
+ * 무작위로 45개를 선택한다.
+ */
+
+let randomDeck = [];
+
+
+
+/* =====================================================
+   4. 랜덤 덱 만들기
+====================================================== */
+
+function createRandomDeck() {
+
+
+    /*
+     * 세 모드의 모든 카드를 하나로 합친다.
+     */
+
+    const allCards = [];
+
+
+    DATA.some.forEach(text => {
+
+        allCards.push({
+
+            mode: "some",
+
+            text: text
+
+        });
+
+    });
+
+
+    DATA.couple.forEach(text => {
+
+        allCards.push({
+
+            mode: "couple",
+
+            text: text
+
+        });
+
+    });
+
+
+    DATA.sm.forEach(text => {
+
+        allCards.push({
+
+            mode: "sm",
+
+            text: text
+
+        });
+
+    });
+
+
+    /*
+     * Fisher-Yates 셔플.
+     *
+     * 배열을 완전히 랜덤하게 섞는다.
+     */
+
+    for (
+        let i = allCards.length - 1;
+        i > 0;
+        i--
+    ) {
+
+        const j =
+            Math.floor(
+                Math.random() * (i + 1)
+            );
+
+        [
+            allCards[i],
+            allCards[j]
+        ] = [
+            allCards[j],
+            allCards[i]
+        ];
+
+    }
+
+
+    /*
+     * 섞인 135개 중 앞의 45개만
+     * 이번 랜덤 게임에서 사용한다.
+     */
+
+    randomDeck =
+        allCards.slice(0, 45);
+
+
+}
+
+
+
+/* =====================================================
+   5. LocalStorage
+======================================================
+
+   휴대폰에서 새로고침하거나
+   브라우저를 잠깐 닫아도
+   진행상황이 유지되도록 한다.
+
+====================================================== */
+
+
+function saveState() {
+
+
+    if (currentMode === "random") {
+
+
+        localStorage.setItem(
+
+            "love-jenga-random-deck",
+
+            JSON.stringify(randomDeck)
+
+        );
+
+
+        localStorage.setItem(
+
+            "love-jenga-random-used",
+
+            JSON.stringify(state.random)
+
+        );
+
+
+        return;
+
+    }
+
+
+    localStorage.setItem(
+
+        "love-jenga-" + currentMode,
+
+        JSON.stringify(
+            state[currentMode]
+        )
+
+    );
+
+}
+
+
+
+/* =====================================================
+   6. 저장된 게임 불러오기
+====================================================== */
+
+function loadState() {
+
+
+    if (currentMode === "random") {
+
+
+        const savedDeck =
+            localStorage.getItem(
+                "love-jenga-random-deck"
+            );
+
+
+        const savedUsed =
+            localStorage.getItem(
+                "love-jenga-random-used"
+            );
+
+
+        if (savedDeck) {
+
+            randomDeck =
+                JSON.parse(savedDeck);
+
+        } else {
+
+            createRandomDeck();
+
+        }
+
+
+        if (savedUsed) {
+
+            state.random =
+                JSON.parse(savedUsed);
+
+        } else {
+
+            state.random = [];
+
+        }
+
+
+        return;
+
+    }
+
+
+    const saved =
+        localStorage.getItem(
+            "love-jenga-" + currentMode
+        );
+
+
+    if (saved) {
+
+        try {
+
+            state[currentMode] =
+                JSON.parse(saved);
+
+        } catch {
+
+            state[currentMode] = [];
+
+        }
+
+    } else {
+
+        state[currentMode] = [];
+
+    }
+
+}
+
+
+
+/* =====================================================
+   7. 현재 게임의 카드 가져오기
+====================================================== */
+
+function getCurrentCards() {
+
+
+    if (currentMode === "random") {
+
+        return randomDeck.map(
+            card => card.text
+        );
+
+    }
+
+
+    return DATA[currentMode];
+
+}
+
+
+
+/* =====================================================
+   8. 젠가 화면 그리기
+====================================================== */
+
+function render() {
+
+
+    const jenga =
+        document.getElementById(
+            "jenga"
+        );
+
+
+    jenga.innerHTML = "";
+
+
+    const cards =
+        getCurrentCards();
+
+
+    const used =
+        state[currentMode];
+
+
+    /*
+     * 3개씩 한 층으로 만든다.
+     *
+     * 45개라면:
+     *
+     * 3 × 15층
+     *
+     * 실제 젠가처럼 보이게 한다.
+     */
+
+    for (
+        let i = 0;
+        i < cards.length;
+        i += 3
+    ) {
+
+
+        const row =
+            document.createElement(
+                "div"
+            );
+
+
+        row.className = "row";
+
+
+        for (
+            let j = i;
+            j < Math.min(
+                i + 3,
+                cards.length
+            );
+            j++
+        ) {
+
+
+            const block =
+                document.createElement(
+                    "button"
+                );
+
+
+            block.className =
+                "block";
+
+
+            /*
+             * 이미 뽑은 블록이면
+             * 흐리게 표시한다.
+             */
+
+            if (
+                used.includes(j)
+            ) {
+
+                block.classList.add(
+                    "used"
+                );
+
+            }
+
+
+            /*
+             * 블록 번호 표시.
+             */
+
+            block.textContent =
+                String(j + 1)
+                    .padStart(2, "0");
+
+
+            /*
+             * 블록을 직접 눌러도
+             * 해당 미션이 나온다.
+             */
+
+            block.addEventListener(
+                "click",
+                () => {
+
+                    if (
+                        state[currentMode]
+                            .includes(j)
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    if (
+                        currentMode ===
+                        "random"
+                    ) {
+
+                        drawRandomCard(j);
+
+                    } else {
+
+                        drawCard(j);
+
+                    }
+
+                }
+            );
+
+
+            row.appendChild(
+                block
+            );
+
+        }
+
+
+        jenga.appendChild(
+            row
+        );
+
+    }
+
+
+    /*
+     * 상단 정보 업데이트
+     */
+
+    document.getElementById(
+        "modeName"
+    ).textContent =
+        MODE_NAMES[currentMode];
+
+
+    document.getElementById(
+        "remaining"
+    ).textContent =
+        `남은 블록 ${
+            cards.length -
+            used.length
+        } / ${cards.length}`;
+
+}
+
+
+
+/* =====================================================
+   9. 일반 모드 카드 뽑기
+====================================================== */
+
+function drawCard(index) {
+
+
+    /*
+     * 혹시 이미 뽑힌 카드라면
+     * 아무것도 하지 않는다.
+     */
+
+    if (
+        state[currentMode]
+            .includes(index)
+    ) {
+
+        return;
+
+    }
+
+
+    /*
+     * 사용 처리.
+     */
+
+    state[currentMode]
+        .push(index);
+
+
+    saveState();
+
+
+    /*
+     * 문구 가져오기.
+     */
+
+    const text =
+        DATA[currentMode][index];
+
+
+    /*
+     * 팝업에 표시.
+     */
+
+    document.getElementById(
+        "resultMode"
+    ).textContent =
+        MODE_NAMES[currentMode];
+
+
+    document.getElementById(
+        "resultNumber"
+    ).textContent =
+        `BLOCK #${
+            String(index + 1)
+                .padStart(2, "0")
+        }`;
+
+
+    document.getElementById(
+        "resultText"
+    ).textContent =
+        text;
+
+
+    document.getElementById(
+        "resultOverlay"
+    ).classList.add(
+        "show"
+    );
+
+
+    /*
+     * 젠가 화면 업데이트.
+     */
+
+    render();
+
+}
+
+
+
+/* =====================================================
+   10. 랜덤 카드 뽑기
+====================================================== */
+
+function drawRandomCard(index) {
+
+
+    /*
+     * 이미 뽑은 카드면 무시.
+     */
+
+    if (
+        state.random.includes(index)
+    ) {
+
+        return;
+
+    }
+
+
+    /*
+     * 사용 처리.
+     */
+
+    state.random.push(index);
+
+
+    saveState();
+
+
+    /*
+     * 랜덤 덱의 카드 가져오기.
+     */
+
+    const card =
+        randomDeck[index];
+
+
+    /*
+     * 결과 표시.
+     */
+
+    document.getElementById(
+        "resultMode"
+    ).textContent =
+        MODE_NAMES.random;
+
+
+    document.getElementById(
+        "resultNumber"
+    ).textContent =
+        `BLOCK #${
+            String(index + 1)
+                .padStart(2, "0")
+        }`;
+
+
+    document.getElementById(
+        "resultText"
+    ).textContent =
+        card.text;
+
+
+    document.getElementById(
+        "resultOverlay"
+    ).classList.add(
+        "show"
+    );
+
+
+    render();
+
+}
+
+
+
+/* =====================================================
+   11. 랜덤으로 뽑기 버튼
+====================================================== */
+
+function drawRandom() {
+
+
+    const cards =
+        getCurrentCards();
+
+
+    const used =
+        state[currentMode];
+
+
+    /*
+     * 아직 사용하지 않은 번호만 모은다.
+     *
+     * 따라서 중복으로 뽑히는 것이 불가능하다.
+     */
+
+    const available = [];
+
+
+    for (
+        let i = 0;
+        i < cards.length;
+        i++
+    ) {
+
+        if (
+            !used.includes(i)
+        ) {
+
+            available.push(i);
+
+        }
+
+    }
+
+
+    /*
+     * 남은 카드가 없으면 종료.
+     */
+
+    if (
+        available.length === 0
+    ) {
+
+        showFinish();
+
+        return;
+
+    }
+
+
+    /*
+     * 남은 카드 중 하나를 랜덤 선택.
+     */
+
+    const index =
+        available[
+            Math.floor(
+                Math.random() *
+                available.length
+            )
+        ];
+
+
+    /*
+     * 랜덤 모드인지 확인.
+     */
+
+    if (
+        currentMode === "random"
+    ) {
+
+        drawRandomCard(index);
+
+    } else {
+
+        drawCard(index);
+
+    }
+
+}
+
+
+
+/* =====================================================
+   12. 모드 변경
+====================================================== */
+
+document
+    .querySelectorAll(".mode-btn")
+    .forEach(button => {
+
+
+        button.addEventListener(
+            "click",
+            () => {
+
+
+                currentMode =
+                    button.dataset.mode;
+
+
+                /*
+                 * 선택된 버튼 강조.
+                 */
+
+                document
+                    .querySelectorAll(
+                        ".mode-btn"
+                    )
+                    .forEach(btn => {
+
+                        btn.classList
+                            .remove(
+                                "active"
+                            );
+
+                    });
+
+
+                button.classList
+                    .add("active");
+
+
+                /*
+                 * 해당 모드의
+                 * 저장된 게임 불러오기.
+                 */
+
+                loadState();
+
+
+                render();
+
+            }
+        );
+
+    });
+
+
+
+/* =====================================================
+   13. 결과창 닫기
+====================================================== */
+
+function closeResult() {
+
+
+    document
+        .getElementById(
+            "resultOverlay"
+        )
+        .classList.remove(
+            "show"
+        );
+
+
+    /*
+     * 마지막 블록이었다면
+     * 게임 종료 화면 표시.
+     */
+
+    const cards =
+        getCurrentCards();
+
+
+    if (
+        state[currentMode].length >=
+        cards.length
+    ) {
+
+        setTimeout(
+            showFinish,
+            250
+        );
+
+    }
+
+}
+
+
+document
+    .getElementById(
+        "closeResult"
+    )
+    .addEventListener(
+        "click",
+        closeResult
+    );
+
+
+document
+    .getElementById(
+        "doneBtn"
+    )
+    .addEventListener(
+        "click",
+        closeResult
+    );
+
+
+
+/* =====================================================
+   14. 랜덤 뽑기 버튼
+====================================================== */
+
+document
+    .getElementById(
+        "drawBtn"
+    )
+    .addEventListener(
+        "click",
+        drawRandom
+    );
+
+
+
+/* =====================================================
+   15. 새 게임
+====================================================== */
+
+function resetGame() {
+
+
+    const ok =
+        confirm(
+            "현재 게임 기록을 모두 초기화하고\n새로운 게임을 시작할까요?"
+        );
+
+
+    if (!ok) {
+
+        return;
+
+    }
+
+
+    /*
+     * 랜덤 모드라면
+     * 135개에서 새로운 45개를 뽑는다.
+     */
+
+    if (
+        currentMode === "random"
+    ) {
+
+
+        state.random = [];
+
+
+        createRandomDeck();
+
+
+        localStorage.removeItem(
+            "love-jenga-random-used"
+        );
+
+
+        localStorage.setItem(
+            "love-jenga-random-deck",
+            JSON.stringify(
+                randomDeck
+            )
+        );
+
+
+    } else {
+
+
+        state[currentMode] = [];
+
+
+        localStorage.removeItem(
+            "love-jenga-" +
+            currentMode
+        );
+
+    }
+
+
+    /*
+     * 종료 팝업 닫기.
+     */
+
+    document
+        .getElementById(
+            "finish"
+        )
+        .classList.remove(
+            "show"
+        );
+
+
+    render();
+
+}
+
+
+
+/* =====================================================
+   16. 게임 종료
+====================================================== */
+
+function showFinish() {
+
+
+    document
+        .getElementById(
+            "finish"
+        )
+        .classList.add(
+            "show"
+        );
+
+}
+
+
+
+/* =====================================================
+   17. 버튼 연결
+====================================================== */
+
+document
+    .getElementById(
+        "resetBtn"
+    )
+    .addEventListener(
+        "click",
+        resetGame
+    );
+
+
+document
+    .getElementById(
+        "finishReset"
+    )
+    .addEventListener(
+        "click",
+        resetGame
+    );
+
+
+
+/* =====================================================
+   18. 처음 게임 시작
+====================================================== */
+
+loadState();
+
+render();
+
+
+</script>
+
+</body>
+
+</html>
