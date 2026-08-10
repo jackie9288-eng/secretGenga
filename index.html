@@ -44,7 +44,7 @@
         }
 
         body {
-            background: #fff5f7;
+            background: #F9F8F6 !important;
             color: #3a2027;
 
             font-family:
@@ -59,6 +59,12 @@
             font-family: inherit;
             border: none;
             cursor: pointer;
+
+            transition: transform 0.12s ease;
+        }
+
+        button:active {
+            transform: scale(0.96);
         }
 
 
@@ -93,7 +99,7 @@
 
         .logo {
             font-size: 29px;
-            font-weight: 900;
+            font-weight: 800;
 
             letter-spacing: -1px;
         }
@@ -125,14 +131,14 @@
         .mode-btn {
             min-height: 45px;
 
-            border-radius: 14px;
+            /*border-radius: 1px;*/
 
-            background: white;
+            background: #F9F8F6;
 
             color: #8d5966;
 
             font-size: 13px;
-            font-weight: 800;
+            font-weight: 600;
 
             box-shadow:
                 0 3px 12px
@@ -140,9 +146,9 @@
         }
 
         .mode-btn.active {
-            background: #d95776;
+            background: #EFE9E3;
 
-            color: white;
+            color: #8d5966;
         }
 
 
@@ -161,7 +167,7 @@
 
         .mode-name {
             font-size: 16px;
-            font-weight: 900;
+            font-weight: 700;
         }
 
         .remaining {
@@ -200,6 +206,20 @@
             flex-direction: column-reverse;
 
             gap: 4px;
+
+            animation: jengaAppear 0.9s ease-out;
+        }
+
+        @keyframes jengaAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
 
@@ -208,13 +228,15 @@
         ------------------------------------------------- */
 
         .row {
-            width: 100%;
+            width: 80%;
 
             height: 42px;
 
             display: flex;
 
             gap: 4px;
+
+            margin: 0 auto;
         }
 
 
@@ -227,13 +249,13 @@
 
             min-width: 0;
 
-            border-radius: 7px;
+            border-radius: 4px;
 
             background:
                 linear-gradient(
                     180deg,
                     #f3c38f 0%,
-                    #df9d5f 100%
+                    #e9bb8f 100%
                 );
 
             border:
@@ -247,7 +269,8 @@
                 0 3px 5px
                 rgba(90,45,20,.15);
 
-            color: #70451f;
+              color: #70451f;
+              
 
             font-size: 12px;
             font-weight: 900;
@@ -310,30 +333,34 @@
         .main-btn {
             min-height: 53px;
 
-            border-radius: 16px;
+            border-radius: 8px;
 
             font-size: 15px;
             font-weight: 900;
         }
 
         .draw-btn {
-            background: #d95776;
+            background: #F9F8F6;
 
-            color: white;
+            color: #9a5969;
 
             box-shadow:
-                0 7px 18px
+                0 7px 8px
                 rgba(217,87,118,.25);
         }
 
         .reset-btn {
-            background: white;
+            background: #F9F8F6;
 
             color: #9a5969;
 
-            border:
+            /*border:
                 1px solid
-                #f0d4db;
+                #f0d4db;*/
+
+            box-shadow:
+                0 7px 8px
+                rgba(217,87,118,.25);
         }
 
 
@@ -373,18 +400,18 @@
 
             overflow-y: auto;
 
-            background: white;
+            background: #F9F8F6;
 
             border-radius:
-                25px
-                25px
-                18px
-                18px;
+                8px
+                8px
+                4px
+                4px;
 
             padding:
-                25px
+                10px
                 21px
-                20px;
+                10px;
 
             animation:
                 slideUp .25s ease;
@@ -415,11 +442,11 @@
             justify-content: space-between;
             align-items: center;
 
-            margin-bottom: 14px;
+            margin-bottom: 11px;
         }
 
         .result-label {
-            color: #c25c76;
+            color: #3a2027;
 
             font-size: 12px;
             font-weight: 900;
@@ -431,9 +458,9 @@
 
             border-radius: 50%;
 
-            background: #f9edf0;
+            background: #F9F8F6;
 
-            color: #8d5966;
+            color: #3a2027;
 
             font-size: 20px;
         }
@@ -444,19 +471,19 @@
         ------------------------------------------------- */
 
         .result-card {
-            background: #fff5f7;
+            background: #F9F8F6;
 
-            border-radius: 19px;
+            border-radius: 5px;
 
             padding:
-                22px
-                18px;
+                20px
+                10px;
 
             text-align: center;
         }
 
         .result-number {
-            color: #c1788b;
+            color: #3a2027;
 
             font-size: 12px;
             font-weight: 800;
@@ -494,9 +521,9 @@
 
             border-radius: 15px;
 
-            background: #d95776;
+            background: #F9F8F6;
 
-            color: white;
+            color: #3a2027;
 
             font-size: 15px;
             font-weight: 900;
@@ -624,6 +651,24 @@
 
         }
 
+        .jenga.shake {
+            animation: shake 0.35s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-3px) rotate(-0.5deg);
+            }
+
+            75% {
+                transform: translateX(3px) rotate(0.5deg);
+            }
+        }
+
     </style>
 
 </head>
@@ -644,11 +689,11 @@
     <header class="header">
 
         <div class="logo">
-            ♡ LOVE JENGA ♡
+            JENGA
         </div>
 
         <div class="subtitle">
-            우리 둘만의 젠가 게임
+            
         </div>
 
     </header>
@@ -664,28 +709,28 @@
             class="mode-btn active"
             data-mode="some"
         >
-            💕 썸
+            Some
         </button>
 
         <button
             class="mode-btn"
             data-mode="couple"
         >
-            ❤️ 커플
+            Couple
         </button>
 
         <button
             class="mode-btn"
             data-mode="sm"
         >
-            🔥 SM
+            SM
         </button>
 
         <button
             class="mode-btn"
             data-mode="random"
         >
-            🎲 랜덤
+            Random
         </button>
 
     </div>
@@ -701,14 +746,14 @@
             class="mode-name"
             id="modeName"
         >
-            💕 썸
+            Some
         </div>
 
         <div
             class="remaining"
             id="remaining"
         >
-            남은 블록 45 / 45
+            Block 45 / 45
         </div>
 
     </div>
@@ -738,14 +783,14 @@
             class="main-btn draw-btn"
             id="drawBtn"
         >
-            🎲 랜덤으로 뽑기
+            🎲 Choose Random
         </button>
 
         <button
             class="main-btn reset-btn"
             id="resetBtn"
         >
-            ↻ 새 게임
+            ↻ New Game
         </button>
 
     </div>
@@ -808,7 +853,7 @@
                 class="result-btn"
                 id="doneBtn"
             >
-                ✓ 미션 완료
+                ✓ Mission Complete
             </button>
 
         </div>
@@ -863,29 +908,6 @@
 <script>
 
 
-/* =====================================================
-   1. 게임 문구
-   =====================================================
-
-   ★ 중요 ★
-
-   아래 배열에 네가 가지고 있는 문구를 넣으면 된다.
-
-   반드시 각 모드가 45개가 되도록 넣는다.
-
-   예:
-
-   some: [
-       "문구 1",
-       "문구 2",
-       ...
-       "문구 45"
-   ]
-
-   커플과 SM도 같은 방식.
-
-====================================================== */
-
 
 const DATA = {
 
@@ -899,9 +921,9 @@ const DATA = {
 
         "최근 새롭게 발견한 상대의 사소한 습관 하나 말하기",
         "상대에게 아직 말한 적 없는 소소한 고백 1개 털어놓기",
-        "상대에게 짧은 칭찬 3개 해주기",
-        "짧은 입맞춤 2번 해주기",
-        "상대의 엉덩이를 3번 토닥여주기",
+        "상대에게 짧은 칭찬 3개 해 주기",
+        "짧은 입맞춤 2번 해 주기",
+        "상대의 엉덩이를 3번 토닥여 주기",
         "상대방의 등허리를 쓸어내리며 매만지기",
         "상대방의 쇄골 라인에 입 맞추기",
         "상대의 어깨를 아프지 않게 깨물기",
@@ -909,7 +931,7 @@ const DATA = {
         "코 끝끼리 부딪히기",
         "1분간 상대방의 손을 잡고 진행하기",
         "1분간 상대방과 눈 마주치기",
-        "상대방의 귀를 살짝 깨물어보기(양쪽 한 번씩)",
+        "상대방의 귀를 살짝 깨물어 보기(양쪽 1번씩)",
         "상대방의 손 끝을 살짝 깨물거나 머금기",
         "1분 동안 서로의 볼을 감싸쥐고 눈 맞추기(먼저 웃거나 눈을 돌린 쪽이 상대에게 볼 뽀뽀 3번 하기)",
         "상대방의 머리칼을 부드럽게 넘겨주기",
@@ -1065,16 +1087,16 @@ const DATA = {
 const MODE_NAMES = {
 
     some:
-        "💕 썸",
+        "Some",
 
     couple:
-        "❤️ 커플",
+        "Couple",
 
     sm:
-        "🔥 SM",
+        "SM",
 
     random:
-        "🎲 랜덤"
+        "Random"
 
 };
 
@@ -1480,6 +1502,13 @@ function render() {
                 "click",
                 () => {
 
+                    document.querySelector(".jenga").classList.add("shake");
+
+                    setTimeout(() => {
+                        document.querySelector(".jenga").classList.remove("shake");
+                    }, 350);
+                    
+
                     if (
                         state[currentMode]
                             .includes(j)
@@ -1534,7 +1563,7 @@ function render() {
     document.getElementById(
         "remaining"
     ).textContent =
-        `남은 블록 ${
+        `Block ${
             cards.length -
             used.length
         } / ${cards.length}`;
